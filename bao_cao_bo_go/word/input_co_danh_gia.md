@@ -8,6 +8,7 @@ nhom: "07"
 giang_vien: TS. Nguyễn Đình Hóa
 dia_diem: Hà Nội
 thoi_gian: tháng 11 năm 2026
+so_bang_da_dung: 12  # bản Yêu cầu 1-2 đã dùng Bảng 1-12 (Bảng 12 ở Phụ lục)
 thanh_vien:
   - [Hoàng Đình Kiên, B23DCCN457, ""]
   - [Khuất Quang Minh, B23DCCN547, ""]
@@ -34,9 +35,7 @@ Nhóm 07 thực hiện đề tài *Xây dựng hệ cơ sở dữ liệu lưu tr
 
 Phần III trình bày công cụ trích rút đặc trưng và hệ cơ sở dữ liệu PostgreSQL quản lý đặc trưng của toàn bộ 655 tệp. Phần IV trình bày hệ thống tìm 5 tệp tương đồng nhất với một tệp âm thanh mới: sơ đồ khối, kết quả trung gian của quá trình truy vấn và đánh giá.
 
-Để thống nhất với bản trước, báo cáo giữ cách đánh số tiếp theo: Mục 1–13, Bảng 1–11 và Hình 1–2 thuộc báo cáo Yêu cầu 1–2. Khi báo cáo này nhắc tới các mục, bảng đó, người đọc có thể tra trong bản đã nộp.
-
-Nhóm xin chân thành cảm ơn TS. Nguyễn Đình Hóa đã hướng dẫn nhóm trong suốt học phần. Do thời gian và kiến thức còn hạn chế, báo cáo khó tránh khỏi thiếu sót. Nhóm rất mong nhận được góp ý để hoàn thiện đề tài.
+Để thống nhất với bản trước, báo cáo giữ cách đánh số tiếp theo: Mục 1–13, Bảng 1–12 và Hình 1–2 thuộc báo cáo Yêu cầu 1–2.
 
 {>}*Hà Nội, tháng 11 năm 2026*
 
@@ -126,7 +125,7 @@ Cơ sở dữ liệu lưu cả giá trị gốc lẫn vector đã chuẩn hóa. 
 Xét tệp kick mã 217 (Freesound, tên gốc “Kick Fx - Marker #183.wav”). Trong `signal_checks`, tệp dài 0,451 s, đỉnh $-1{,}90$ dBFS, mẫu đầu bằng 4,9% đỉnh và không có mẫu bị cắt đỉnh. Bảng @tab:vidu217 theo dõi năm thuộc tính của tệp qua ba bảng đặc trưng.
 
 Bảng: Dữ liệu đặc trưng của tệp 217 {#tab:vidu217}
-| Chiều | Thuộc tính | $x$ | $\mu$ | Độ tương đồng *s* | $z$ | $u_C$ |
+| Chiều | Thuộc tính | $x$ | $\mu$ | $s$ | $z$ | $u_C$ |
 |---|---|---|---|---|---|---|
 | A1 | Thời gian có tín hiệu (log) | 0,372 | 0,476 | 0,459 | $-0{,}226$ | $-0{,}0349$ |
 | A6 | TB trọng tâm phổ (Hz) | 65,8 | 1530,6 | 1698,3 | $-0{,}862$ | $-0{,}1331$ |
@@ -149,11 +148,11 @@ Toàn bộ quá trình mất khoảng 2–3 giây; cơ sở dữ liệu chiếm 
 
 ### Truy vấn đặc trưng
 
-Câu lệnh tìm 5 tệp gần nhất theo bộ C, loại các tệp trùng truy vấn (`:q` là vector $u_C$ của truy vấn, `:excluded` là danh sách mã tệp trùng):
+Câu lệnh lấy 10 tệp gần nhất theo bộ C làm ứng viên, loại các tệp trùng truy vấn (`:q` là vector $u_C$ của truy vấn, `:excluded` là danh sách mã tệp trùng):
 ```
 SELECT t.file_id, t.label, v.u_c <-> :q AS d
 FROM feature_vectors v JOIN audio_files t USING (file_id)
-WHERE v.file_id <> ALL(:excluded) ORDER BY v.u_c <-> :q LIMIT 5;
+WHERE v.file_id <> ALL(:excluded) ORDER BY v.u_c <-> :q LIMIT 10;
 ```
 Danh sách `:excluded` lấy từ câu `SELECT file_id FROM audio_files WHERE pcm16_sha256 = :pcm_hash`.
 
@@ -180,7 +179,7 @@ Bảng: Chức năng và dữ liệu vào, ra của các khối {#tab:khoi}
 | M2. Đọc và kiểm tra | Đọc mẫu số thực 64 bit; đo sáu đại lượng ở Bảng @tab:kiemtra | Tệp âm thanh | Ma trận mẫu $x$ (mẫu $\times$ kênh), $f_s$, sáu số đo; hoặc thông báo từ chối |
 | M3. Chuẩn hóa định dạng | Trộn kênh bằng trung bình; lấy mẫu lại về 16 kHz; tính SHA-256 của PCM 16-bit | $x$, $f_s$ | Tín hiệu mono $y$; mã băm PCM |
 | M4. Trích đặc trưng | Bước 2–6 của Mục 6 với thiết lập ở Bảng 6 | $y$ | $a\in\mathbb R^{21}$, $b\in\mathbb R^{39}$ |
-| M5. Chuẩn hóa | Bước 7: $z_j=(x_j-\mu_j)/s_j$ với $\mu_j, s_j$ đọc từ cơ sở dữ liệu; tạo $u_A,u_B,u_C$ | $a$, $b$, $\mu$, *s* | $z\in\mathbb R^{60}$; $u_S$ |
+| M5. Chuẩn hóa | Bước 7: $z_j=(x_j-\mu_j)/s_j$ với $\mu_j, s_j$ đọc từ cơ sở dữ liệu; tạo $u_A,u_B,u_C$ | $a$, $b$, $\mu$, $s$ | $z\in\mathbb R^{60}$; $u_S$ |
 | M6. Kiểm tra trùng | Tìm tệp trong kho có cùng mã băm PCM | Mã băm | Danh sách mã tệp cần loại |
 | M7. Tìm kiếm | Bước 8: câu lệnh SQL `ORDER BY u <-> q LIMIT 10`; tính lại $d_S$ bằng số thực 64 bit, lấy 5 tệp | $u_S$, mã cần loại | 5 cặp (mã tệp, $d_S$) tăng dần |
 | M8. Xếp hạng | Tính $s=1/(1+d)$; lấy nhãn, đường dẫn; tính $d_A,d_B,d_C$ và các thuộc tính A giống, khác nhất theo $|\Delta z|$ | 5 cặp (mã, $d$); danh mục tệp và giá trị đặc trưng gốc | 5 kết quả xếp theo độ tương đồng giảm dần |
@@ -231,7 +230,7 @@ Tệp truy vấn là một tiếng kick (mã Freesound 185294), dài 0,395 s. M�
 Ở bước trích đặc trưng và chuẩn hóa, Bảng @tab:vd_dactrung trích 8 trong 60 thuộc tính: giá trị gốc $x$, tham số $\mu, s$ đọc từ cơ sở dữ liệu, giá trị chuẩn hóa $z$ và thành phần tương ứng của $u_C$ ($z/\sqrt{42}$ với A, $z/\sqrt{78}$ với B). Tệp có trọng tâm phổ 72 Hz và 99,9% năng lượng dưới 500 Hz, đúng đặc điểm của kick ở Bảng 5. Hình @fig:hoso vẽ $z$ của cả 60 chiều.
 
 Bảng: Giá trị trung gian của truy vấn kick {#tab:vd_dactrung}
-| Chiều | Thuộc tính | $x$ | $\mu$ | Độ tương đồng *s* | $z$ (truy vấn) | $z$ (hạng 1) | $(\Delta u)^2$ (hạng 1) |
+| Chiều | Thuộc tính | $x$ | $\mu$ | $s$ | $z$ (truy vấn) | $z$ (hạng 1) | $(\Delta u)^2$ (hạng 1) |
 |---|---|---|---|---|---|---|---|
 | A1 | Thời gian có tín hiệu (log) | 0,157 | 0,476 | 0,459 | $-0{,}695$ | $-0{,}658$ | 0,00003 |
 | A3 | Hệ số đỉnh (dB) | 12,442 | 15,712 | 3,820 | $-0{,}856$ | $-0{,}333$ | 0,00652 |
@@ -321,7 +320,7 @@ Các chỉ số khi chia theo nhóm bản thu thấp hơn cách bỏ-một-ra kh
 
 ![P@5 theo từng lớp {#fig:p5lop}](../hinh/hinh5_p5_theo_lop.png)
 
-Hình @fig:p5lop cho thấy tambourine, agogo, kick, hi-hat, snare đạt P@5 từ 0,88 trở lên với bộ C. Các lớp thấp nhất trùng với những cặp gần nhau đã nêu ở Phần I:
+Hình @fig:p5lop cho thấy tambourine, agogo, kick, hi-hat, snare đạt P@5 từ 0,88 trở lên với bộ C. Các lớp thấp nhất trùng với những cặp gần nhau đã nêu ở Phần II:
 - conga (0,49): 41 trong 90 vị trí kết quả là tom; conga/tom có khoảng cách tâm nhỏ nhất ở Bảng 9;
 - vibraphone (0,35): 36 trong 60 vị trí là marimba; marimba (0,64) nhầm chủ yếu sang kick và vibraphone, do năng lượng tập trung ở dải thấp (Bảng 5);
 - xylophone (0,38): nhầm sang cowbell, kick, snare; lớp chỉ có 11 tệp;
@@ -332,7 +331,7 @@ Theo nguồn, P@5 của bộ C là 0,917 với IDMT, 0,841 với Freesound và 0
 
 ![Phân bố nhãn của 5 kết quả theo nhãn truy vấn (bộ C, chia theo nhóm bản thu; mỗi hàng cộng bằng 1, chỉ ghi các ô từ 0,05) {#fig:nhamlan}](../hinh/hinh7_ma_tran_nham_lan.png)
 
-Hình @fig:nhamlan cho biết các kết quả sai rơi vào lớp nào khi truy vấn đến từ một nguồn thu khác. Các cặp nhầm lớn nhất là conga → tom (0,71), vibraphone → marimba (0,55), tambourine → hi-hat (0,45) và cymbal → snare (0,36). Các cặp này đều cùng họ hoặc cùng nhóm phổ phân tán, khớp với các cặp có khoảng cách tâm nhỏ đã nêu ở Phần I. Tambourine đạt P@5 cao khi bỏ-một-ra nhưng chỉ 0,25 khi tách nhóm bản thu, vì 12 tệp của lớp này đến từ ít nguồn: bỏ-một-ra chủ yếu tìm lại tệp cùng buổi thu.
+Hình @fig:nhamlan cho biết các kết quả sai rơi vào lớp nào khi truy vấn đến từ một nguồn thu khác. Các cặp nhầm lớn nhất là conga → tom (0,71), vibraphone → marimba (0,55), tambourine → hi-hat (0,45) và cymbal → snare (0,36). Các cặp này đều cùng họ hoặc cùng nhóm phổ phân tán, khớp với các cặp có khoảng cách tâm nhỏ đã nêu ở Phần II. Tambourine đạt P@5 cao khi bỏ-một-ra nhưng chỉ 0,25 khi tách nhóm bản thu, vì 12 tệp của lớp này đến từ ít nguồn: bỏ-một-ra chủ yếu tìm lại tệp cùng buổi thu.
 
 ### Lựa chọn bộ đặc trưng mặc định {#sec:chonbo}
 

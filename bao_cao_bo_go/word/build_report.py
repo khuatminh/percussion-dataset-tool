@@ -57,7 +57,7 @@ CHAPTER_START = 2      # số phần đã dùng trước đó
 CHAPTER_ROMAN = True   # PHẦN III thay vì PHẦN 3
 SECTION_START = 13     # số mục (##) đã dùng; mục đánh số liên tục qua các phần
 SECTION_GLOBAL = True  # "## " -> "14.", "### " -> "14.1." (không kèm số phần)
-FIG_START, TAB_START = 2, 11
+FIG_START, TAB_START = 2, 11  # số bảng đổi được bằng khóa so_bang_da_dung trong front matter
 CODE_SIZE = 12  # mã nguồn dùng chung phông Times New Roman
 SUB_SEP = ". "  # "1.1. Tên mục"
 REF_TITLES = {"tai lieu tham khao", "references"}
@@ -608,10 +608,10 @@ def roman(n):
 LABEL = re.compile(r"\s*\{#([\w:.-]+)\}")
 
 
-def number_blocks(blocks):
+def number_blocks(blocks, tab_start=TAB_START):
     """Đánh số đề mục, hình, bảng; gỡ {#nhãn} và thay @nhãn bằng số."""
     ch = [CHAPTER_START, SECTION_START, 0, 0]
-    n_fig, n_tab, labels = FIG_START, TAB_START, {}
+    n_fig, n_tab, labels = FIG_START, tab_start, {}
     out = []
     for b in blocks:
         b = list(b)
@@ -665,8 +665,8 @@ def number_blocks(blocks):
     return out
 
 
-def body(doc, blocks, base_dir, lists):
-    n_fig, n_tab = FIG_START, TAB_START
+def body(doc, blocks, base_dir, lists, tab_start=TAB_START):
+    n_fig, n_tab = FIG_START, tab_start
     in_refs = False
     refs = []
     pending_tcap = None
@@ -784,7 +784,8 @@ def build(md_path, out_path, logo=None):
     cover(doc, meta, logo)
     setup_page(doc)
     nf, nt = count_captions(blocks)
-    blocks = number_blocks(blocks)
+    tab_start = int(meta.get("so_bang_da_dung", TAB_START))
+    blocks = number_blocks(blocks, tab_start)
     texts = []
     for b in blocks:
         if b[0] in ("p", "tcap", "img"):
@@ -795,7 +796,7 @@ def build(md_path, out_path, logo=None):
             texts += [c for r in b[1] for c in r]
     math_cache(texts)
     front_matter(doc, meta, nf, nt)
-    body(doc, blocks, os.path.dirname(os.path.abspath(md_path)), lists)
+    body(doc, blocks, os.path.dirname(os.path.abspath(md_path)), lists, tab_start)
     doc.core_properties.title = str(meta.get("de_tai", ""))
     # phần phụ của mẫu python-docx (stylesWithEffects, fontTable) vẫn khai báo Courier: bỏ đi
     for part in doc.part.package.iter_parts():
