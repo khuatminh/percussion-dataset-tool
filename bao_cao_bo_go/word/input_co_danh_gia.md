@@ -8,6 +8,7 @@ nhom: "07"
 giang_vien: TS. Nguyễn Đình Hóa
 dia_diem: Hà Nội
 thoi_gian: tháng 11 năm 2026
+so_bang_da_dung: 12  # bản Yêu cầu 1-2 đã dùng Bảng 1-12 (Bảng 12 ở Phụ lục)
 thanh_vien:
   - [Hoàng Đình Kiên, B23DCCN457, ""]
   - [Khuất Quang Minh, B23DCCN547, ""]
@@ -34,7 +35,7 @@ Nhóm 07 thực hiện đề tài *Xây dựng hệ cơ sở dữ liệu lưu tr
 
 Phần III trình bày công cụ trích rút đặc trưng và hệ cơ sở dữ liệu PostgreSQL quản lý đặc trưng của toàn bộ 655 tệp. Phần IV trình bày hệ thống tìm 5 tệp tương đồng nhất với một tệp âm thanh mới: sơ đồ khối, kết quả trung gian của quá trình truy vấn và đánh giá.
 
-Để thống nhất với bản trước, báo cáo giữ cách đánh số tiếp theo: Mục 1–13, Bảng 1–11 và Hình 1–2 thuộc báo cáo Yêu cầu 1–2. Khi báo cáo này nhắc tới các mục, bảng đó, người đọc có thể tra trong bản đã nộp.
+Để thống nhất với bản trước, báo cáo giữ cách đánh số tiếp theo: Mục 1–13, Bảng 1–12 và Hình 1–2 thuộc báo cáo Yêu cầu 1–2. Khi báo cáo này nhắc tới các mục, bảng đó, người đọc có thể tra trong bản đã nộp.
 
 Nhóm xin chân thành cảm ơn TS. Nguyễn Đình Hóa đã hướng dẫn nhóm trong suốt học phần. Do thời gian và kiến thức còn hạn chế, báo cáo khó tránh khỏi thiếu sót. Nhóm rất mong nhận được góp ý để hoàn thiện đề tài.
 
@@ -126,7 +127,7 @@ Cơ sở dữ liệu lưu cả giá trị gốc lẫn vector đã chuẩn hóa. 
 Xét tệp kick mã 217 (Freesound, tên gốc “Kick Fx - Marker #183.wav”). Trong `signal_checks`, tệp dài 0,451 s, đỉnh $-1{,}90$ dBFS, mẫu đầu bằng 4,9% đỉnh và không có mẫu bị cắt đỉnh. Bảng @tab:vidu217 theo dõi năm thuộc tính của tệp qua ba bảng đặc trưng.
 
 Bảng: Dữ liệu đặc trưng của tệp 217 {#tab:vidu217}
-| Chiều | Thuộc tính | $x$ | $\mu$ | Độ tương đồng *s* | $z$ | $u_C$ |
+| Chiều | Thuộc tính | $x$ | $\mu$ | $s$ | $z$ | $u_C$ |
 |---|---|---|---|---|---|---|
 | A1 | Thời gian có tín hiệu (log) | 0,372 | 0,476 | 0,459 | $-0{,}226$ | $-0{,}0349$ |
 | A6 | TB trọng tâm phổ (Hz) | 65,8 | 1530,6 | 1698,3 | $-0{,}862$ | $-0{,}1331$ |
@@ -180,7 +181,7 @@ Bảng: Chức năng và dữ liệu vào, ra của các khối {#tab:khoi}
 | M2. Đọc và kiểm tra | Đọc mẫu số thực 64 bit; đo sáu đại lượng ở Bảng @tab:kiemtra | Tệp âm thanh | Ma trận mẫu $x$ (mẫu $\times$ kênh), $f_s$, sáu số đo; hoặc thông báo từ chối |
 | M3. Chuẩn hóa định dạng | Trộn kênh bằng trung bình; lấy mẫu lại về 16 kHz; tính SHA-256 của PCM 16-bit | $x$, $f_s$ | Tín hiệu mono $y$; mã băm PCM |
 | M4. Trích đặc trưng | Bước 2–6 của Mục 6 với thiết lập ở Bảng 6 | $y$ | $a\in\mathbb R^{21}$, $b\in\mathbb R^{39}$ |
-| M5. Chuẩn hóa | Bước 7: $z_j=(x_j-\mu_j)/s_j$ với $\mu_j, s_j$ đọc từ cơ sở dữ liệu; tạo $u_A,u_B,u_C$ | $a$, $b$, $\mu$, *s* | $z\in\mathbb R^{60}$; $u_S$ |
+| M5. Chuẩn hóa | Bước 7: $z_j=(x_j-\mu_j)/s_j$ với $\mu_j, s_j$ đọc từ cơ sở dữ liệu; tạo $u_A,u_B,u_C$ | $a$, $b$, $\mu$, $s$ | $z\in\mathbb R^{60}$; $u_S$ |
 | M6. Kiểm tra trùng | Tìm tệp trong kho có cùng mã băm PCM | Mã băm | Danh sách mã tệp cần loại |
 | M7. Tìm kiếm | Bước 8: câu lệnh SQL `ORDER BY u <-> q LIMIT 10`; tính lại $d_S$ bằng số thực 64 bit, lấy 5 tệp | $u_S$, mã cần loại | 5 cặp (mã tệp, $d_S$) tăng dần |
 | M8. Xếp hạng | Tính $s=1/(1+d)$; lấy nhãn, đường dẫn; tính $d_A,d_B,d_C$ và các thuộc tính A giống, khác nhất theo $|\Delta z|$ | 5 cặp (mã, $d$); danh mục tệp và giá trị đặc trưng gốc | 5 kết quả xếp theo độ tương đồng giảm dần |
@@ -231,7 +232,7 @@ Tệp truy vấn là một tiếng kick (mã Freesound 185294), dài 0,395 s. M�
 Ở bước trích đặc trưng và chuẩn hóa, Bảng @tab:vd_dactrung trích 8 trong 60 thuộc tính: giá trị gốc $x$, tham số $\mu, s$ đọc từ cơ sở dữ liệu, giá trị chuẩn hóa $z$ và thành phần tương ứng của $u_C$ ($z/\sqrt{42}$ với A, $z/\sqrt{78}$ với B). Tệp có trọng tâm phổ 72 Hz và 99,9% năng lượng dưới 500 Hz, đúng đặc điểm của kick ở Bảng 5. Hình @fig:hoso vẽ $z$ của cả 60 chiều.
 
 Bảng: Giá trị trung gian của truy vấn kick {#tab:vd_dactrung}
-| Chiều | Thuộc tính | $x$ | $\mu$ | Độ tương đồng *s* | $z$ (truy vấn) | $z$ (hạng 1) | $(\Delta u)^2$ (hạng 1) |
+| Chiều | Thuộc tính | $x$ | $\mu$ | $s$ | $z$ (truy vấn) | $z$ (hạng 1) | $(\Delta u)^2$ (hạng 1) |
 |---|---|---|---|---|---|---|---|
 | A1 | Thời gian có tín hiệu (log) | 0,157 | 0,476 | 0,459 | $-0{,}695$ | $-0{,}658$ | 0,00003 |
 | A3 | Hệ số đỉnh (dB) | 12,442 | 15,712 | 3,820 | $-0{,}856$ | $-0{,}333$ | 0,00652 |
@@ -265,7 +266,7 @@ Bốn trong năm kết quả là kick; kết quả hạng 3 là tom, có $d_A$ v
 
 ![Phổ đồ truy vấn kick và 5 kết quả {#fig:vd_pho}](../hinh/hinh3_vi_du_truy_van.png)
 
-### Truy vấn nhạc cụ chưa có trong kho: djembe
+### Truy vấn nhạc cụ chưa có trong kho: djembe {#sec:vd_djembe}
 
 Djembe là trống màng rung không thuộc 13 lớp của kho. Tệp truy vấn (mã Freesound 54015) dài 0,255 s, đạt cả sáu điều kiện kiểm tra tín hiệu. Hệ thống trả về bốn tom và một conga, đều là trống màng rung (Bảng @tab:vd_ngoai, Hình @fig:vd_ngoai).
 
@@ -332,7 +333,7 @@ Theo nguồn, P@5 của bộ C là 0,917 với IDMT, 0,841 với Freesound và 0
 
 ![Phân bố nhãn của 5 kết quả theo nhãn truy vấn (bộ C, chia theo nhóm bản thu; mỗi hàng cộng bằng 1, chỉ ghi các ô từ 0,05) {#fig:nhamlan}](../hinh/hinh7_ma_tran_nham_lan.png)
 
-Hình @fig:nhamlan cho biết các kết quả sai rơi vào lớp nào khi truy vấn đến từ một nguồn thu khác. Các cặp nhầm lớn nhất là conga → tom (0,71), vibraphone → marimba (0,55), tambourine → hi-hat (0,45) và cymbal → snare (0,36). Các cặp này đều cùng họ hoặc cùng nhóm phổ phân tán, khớp với các cặp có khoảng cách tâm nhỏ đã nêu ở Phần I. Tambourine đạt P@5 cao khi bỏ-một-ra nhưng chỉ 0,25 khi tách nhóm bản thu, vì 12 tệp của lớp này đến từ ít nguồn: bỏ-một-ra chủ yếu tìm lại tệp cùng buổi thu.
+Hình @fig:nhamlan cho biết các kết quả sai rơi vào lớp nào khi truy vấn đến từ một nguồn thu khác. Các cặp nhầm lớn nhất là conga → tom (0,71), vibraphone → marimba (0,55), tambourine → hi-hat (0,45) và cymbal → snare (0,36). Các cặp này đều cùng họ hoặc cùng nhóm phổ phân tán, khớp với các cặp có khoảng cách tâm nhỏ đã nêu ở Phần II. Tambourine đạt P@5 cao khi bỏ-một-ra nhưng chỉ 0,25 khi tách nhóm bản thu, vì 12 tệp của lớp này đến từ ít nguồn: bỏ-một-ra chủ yếu tìm lại tệp cùng buổi thu.
 
 ### Lựa chọn bộ đặc trưng mặc định {#sec:chonbo}
 
@@ -383,7 +384,7 @@ Với bộ C, trung vị *d*₁ là 0,558 với nhạc cụ đã có và 0,707 v
 ### Kiểm thử thủ công trên giao diện {#sec:kiemthugd}
 
 Các chỉ số ở trên chỉ dựa vào nhãn nhạc cụ. Để biết kết quả có thật sự nghe giống truy vấn hay không, nhóm tự chạy truy vấn trên giao diện web rồi nghe lại. Nhóm dùng 9 tệp âm thanh tải từ Freesound, đều là một cú đánh đơn và đều không nằm trong kho 655 tệp:
-- **5 tệp của nhạc cụ chưa có trong kho:** một tiếng djembe (trống tay châu Phi, 0,21 s), một tiếng triangle (thanh kim loại uốn hình tam giác, 0,37 s), một tiếng castanets (hai mảnh gỗ gõ vào nhau, 0,23 s), một tiếng gong (cồng kim loại, 0,11 s) và một tiếng bongo (cặp trống tay nhỏ, 0,37 s);
+- **5 tệp của nhạc cụ chưa có trong kho:** một tiếng djembe (trống tay châu Phi, 0,21 s, mã Freesound 54014, khác tệp djembe mã 54015 ở Mục @sec:vd_djembe), một tiếng triangle (thanh kim loại uốn hình tam giác, 0,37 s), một tiếng castanets (hai mảnh gỗ gõ vào nhau, 0,23 s), một tiếng gong (cồng kim loại, 0,11 s) và một tiếng bongo (cặp trống tay nhỏ, 0,37 s);
 - **4 bản thu mới của nhạc cụ đã có trong kho:** snare (0,23 s), xylophone (0,68 s), kick (0,39 s) và hi-hat (0,44 s).
 
 Mỗi tệp được tải lên giao diện và tìm lần lượt với bộ A, B và C, tổng cộng 27 lần tìm. Với mỗi lần tìm, nhóm nghe tệp truy vấn rồi nghe từng kết quả, so sánh chất liệu âm (gỗ, kim loại, màng trống), khởi âm, độ ngân và cao độ. Kết quả hiển thị trên giao diện trùng hoàn toàn (tệp, thứ tự và độ tương đồng) với kết quả tìm vét cạn của chương trình đánh giá. Bảng @tab:kiemthugd ghi nhãn của 5 kết quả, khoảng độ tương đồng *s* và nhận xét của nhóm.
