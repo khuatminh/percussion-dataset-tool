@@ -35,9 +35,7 @@ Nhóm 07 thực hiện đề tài *Xây dựng hệ cơ sở dữ liệu lưu tr
 
 Phần III trình bày công cụ trích rút đặc trưng và hệ cơ sở dữ liệu PostgreSQL quản lý đặc trưng của toàn bộ 655 tệp. Phần IV trình bày hệ thống tìm 5 tệp tương đồng nhất với một tệp âm thanh mới: sơ đồ khối, kết quả trung gian của quá trình truy vấn và đánh giá.
 
-Để thống nhất với bản trước, báo cáo giữ cách đánh số tiếp theo: Mục 1–13, Bảng 1–12 và Hình 1–2 thuộc báo cáo Yêu cầu 1–2. Khi báo cáo này nhắc tới các mục, bảng đó, người đọc có thể tra trong bản đã nộp.
-
-Nhóm xin chân thành cảm ơn TS. Nguyễn Đình Hóa đã hướng dẫn nhóm trong suốt học phần. Do thời gian và kiến thức còn hạn chế, báo cáo khó tránh khỏi thiếu sót. Nhóm rất mong nhận được góp ý để hoàn thiện đề tài.
+Để thống nhất với bản trước, báo cáo giữ cách đánh số tiếp theo: Mục 1–13, Bảng 1–12 và Hình 1–2 thuộc báo cáo Yêu cầu 1–2.
 
 {>}*Hà Nội, tháng 11 năm 2026*
 
@@ -150,11 +148,11 @@ Toàn bộ quá trình mất khoảng 2–3 giây; cơ sở dữ liệu chiếm 
 
 ### Truy vấn đặc trưng
 
-Câu lệnh tìm 5 tệp gần nhất theo bộ C, loại các tệp trùng truy vấn (`:q` là vector $u_C$ của truy vấn, `:excluded` là danh sách mã tệp trùng):
+Câu lệnh lấy 10 tệp gần nhất theo bộ C làm ứng viên, loại các tệp trùng truy vấn (`:q` là vector $u_C$ của truy vấn, `:excluded` là danh sách mã tệp trùng):
 ```
 SELECT t.file_id, t.label, v.u_c <-> :q AS d
 FROM feature_vectors v JOIN audio_files t USING (file_id)
-WHERE v.file_id <> ALL(:excluded) ORDER BY v.u_c <-> :q LIMIT 5;
+WHERE v.file_id <> ALL(:excluded) ORDER BY v.u_c <-> :q LIMIT 10;
 ```
 Danh sách `:excluded` lấy từ câu `SELECT file_id FROM audio_files WHERE pcm16_sha256 = :pcm_hash`.
 
@@ -266,7 +264,7 @@ Bốn trong năm kết quả là kick; kết quả hạng 3 là tom, có $d_A$ v
 
 ![Phổ đồ truy vấn kick và 5 kết quả {#fig:vd_pho}](../hinh/hinh3_vi_du_truy_van.png)
 
-### Truy vấn nhạc cụ chưa có trong kho: djembe {#sec:vd_djembe}
+### Truy vấn nhạc cụ chưa có trong kho: djembe
 
 Djembe là trống màng rung không thuộc 13 lớp của kho. Tệp truy vấn (mã Freesound 54015) dài 0,255 s, đạt cả sáu điều kiện kiểm tra tín hiệu. Hệ thống trả về bốn tom và một conga, đều là trống màng rung (Bảng @tab:vd_ngoai, Hình @fig:vd_ngoai).
 
@@ -322,7 +320,7 @@ Các chỉ số khi chia theo nhóm bản thu thấp hơn cách bỏ-một-ra kh
 
 ![P@5 theo từng lớp {#fig:p5lop}](../hinh/hinh5_p5_theo_lop.png)
 
-Hình @fig:p5lop cho thấy tambourine, agogo, kick, hi-hat, snare đạt P@5 từ 0,88 trở lên với bộ C. Các lớp thấp nhất trùng với những cặp gần nhau đã nêu ở Phần I:
+Hình @fig:p5lop cho thấy tambourine, agogo, kick, hi-hat, snare đạt P@5 từ 0,88 trở lên với bộ C. Các lớp thấp nhất trùng với những cặp gần nhau đã nêu ở Phần II:
 - conga (0,49): 41 trong 90 vị trí kết quả là tom; conga/tom có khoảng cách tâm nhỏ nhất ở Bảng 9;
 - vibraphone (0,35): 36 trong 60 vị trí là marimba; marimba (0,64) nhầm chủ yếu sang kick và vibraphone, do năng lượng tập trung ở dải thấp (Bảng 5);
 - xylophone (0,38): nhầm sang cowbell, kick, snare; lớp chỉ có 11 tệp;
@@ -384,7 +382,7 @@ Với bộ C, trung vị *d*₁ là 0,558 với nhạc cụ đã có và 0,707 v
 ### Kiểm thử thủ công trên giao diện {#sec:kiemthugd}
 
 Các chỉ số ở trên chỉ dựa vào nhãn nhạc cụ. Để biết kết quả có thật sự nghe giống truy vấn hay không, nhóm tự chạy truy vấn trên giao diện web rồi nghe lại. Nhóm dùng 9 tệp âm thanh tải từ Freesound, đều là một cú đánh đơn và đều không nằm trong kho 655 tệp:
-- **5 tệp của nhạc cụ chưa có trong kho:** một tiếng djembe (trống tay châu Phi, 0,21 s, mã Freesound 54014, khác tệp djembe mã 54015 ở Mục @sec:vd_djembe), một tiếng triangle (thanh kim loại uốn hình tam giác, 0,37 s), một tiếng castanets (hai mảnh gỗ gõ vào nhau, 0,23 s), một tiếng gong (cồng kim loại, 0,11 s) và một tiếng bongo (cặp trống tay nhỏ, 0,37 s);
+- **5 tệp của nhạc cụ chưa có trong kho:** một tiếng djembe (trống tay châu Phi, 0,21 s), một tiếng triangle (thanh kim loại uốn hình tam giác, 0,37 s), một tiếng castanets (hai mảnh gỗ gõ vào nhau, 0,23 s), một tiếng gong (cồng kim loại, 0,11 s) và một tiếng bongo (cặp trống tay nhỏ, 0,37 s);
 - **4 bản thu mới của nhạc cụ đã có trong kho:** snare (0,23 s), xylophone (0,68 s), kick (0,39 s) và hi-hat (0,44 s).
 
 Mỗi tệp được tải lên giao diện và tìm lần lượt với bộ A, B và C, tổng cộng 27 lần tìm. Với mỗi lần tìm, nhóm nghe tệp truy vấn rồi nghe từng kết quả, so sánh chất liệu âm (gỗ, kim loại, màng trống), khởi âm, độ ngân và cao độ. Kết quả hiển thị trên giao diện trùng hoàn toàn (tệp, thứ tự và độ tương đồng) với kết quả tìm vét cạn của chương trình đánh giá. Bảng @tab:kiemthugd ghi nhãn của 5 kết quả, khoảng độ tương đồng *s* và nhận xét của nhóm.
